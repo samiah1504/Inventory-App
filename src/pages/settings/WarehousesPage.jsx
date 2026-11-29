@@ -11,6 +11,7 @@ import { useAppStore } from '../../stores/appStore'
 import { NIGERIAN_STATES } from '../../utils/format'
 import { useAuthStore } from '../../stores/authStore'
 import { accessFor } from '../../hooks/useStaff'
+import { WarehouseClockLocation } from '../../components/attendance/WarehouseClockLocation'
 
 export function WarehousesPage() {
   const navigate = useNavigate()
@@ -142,9 +143,10 @@ export function WarehousesPage() {
                 <Edit size={16} className="text-gray-600" />
               </button>
             </div>
+            {['ceo', 'super_admin'].includes(user?.role) && !inactive && <WarehouseClockLocation warehouse={w} />}
             <div className="flex gap-2 mt-3">
               <Button size="sm" variant="secondary" className="flex-1"
-                onClick={() => navigate('/inventory?tab=warehouse')}>
+                onClick={() => navigate(`/inventory?tab=warehouses&warehouse=${w.id}`)}>
                 <span className="flex items-center justify-center gap-1.5"><Package size={13} /> View Stock</span>
               </Button>
               <Button size="sm" variant={inactive ? 'primary' : 'danger'} className="flex-1"

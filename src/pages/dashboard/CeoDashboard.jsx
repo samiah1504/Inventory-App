@@ -9,6 +9,8 @@ import { useAuthStore } from '../../stores/authStore'
 import { useBusinesses } from '../../hooks/useBusinesses'
 import { Modal } from '../../components/ui/Modal'
 import { StockCountBanner } from '../../components/ui/StockCountBanner'
+import { ClockCard } from '../../components/attendance/ClockCard'
+import { AttendanceSummary } from '../../components/attendance/AttendanceSummary'
 import { formatCurrency, formatDateTime } from '../../utils/format'
 
 const iso = (d) => d.toISOString().split('T')[0]
@@ -232,6 +234,8 @@ export function CeoDashboard() {
       <div className="px-4 -mt-4 space-y-4 pb-8">
 
         <StockCountBanner mode="approve" />
+        <ClockCard />
+        <AttendanceSummary />
 
         {/* ── 10 → first: CEO Inbox ── */}
         <button onClick={() => setShowInbox(v => !v)}

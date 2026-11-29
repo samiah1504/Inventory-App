@@ -23,6 +23,7 @@ import { generateWarningLetter, generateStaffLetter } from '../../lib/staffPdf'
 import { savePdf } from '../../lib/pdf'
 import { EmploymentTab, ContractTab } from './StaffHrTabs'
 import { DisciplinaryModal } from '../../components/staff/DisciplinaryModal'
+import { ClockSettingsPanel } from '../../components/attendance/ClockSettingsPanel'
 import { DisciplinaryHistory, DisciplinarySettingsModal } from '../../components/staff/DisciplinaryHistory'
 
 const TABS = [
@@ -257,6 +258,9 @@ export function StaffDetailPage() {
                 </div>
               )
             })()}
+
+            {/* Clock-in & working hours (CEO) */}
+            {isCeo && !['ceo', 'super_admin'].includes(staff.role) && <ClockSettingsPanel key={staff.id} staff={staff} />}
 
             {/* Warehouse access — which warehouses an Inventory officer /
                 Operations Manager sees in Inventory (CEO only) */}

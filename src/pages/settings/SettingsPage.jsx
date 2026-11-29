@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Building2, Users, Package, Warehouse, ChevronRight, LogOut, AlertCircle, Bell, DollarSign, CalendarDays, Eye, ShieldAlert } from 'lucide-react'
+import { Building2, Users, Package, Warehouse, ChevronRight, LogOut, AlertCircle, Bell, DollarSign, CalendarDays, Eye, ShieldAlert, Clock } from 'lucide-react'
 import { useMyDisciplinaryUnread } from '../../hooks/useDisciplinary'
 import { accessFor } from '../../hooks/useStaff'
 import { useAuthStore } from '../../stores/authStore'
@@ -75,6 +75,7 @@ export function SettingsPage() {
         {[
           { label: 'Businesses', icon: Building2, to: '/settings/businesses', sub: 'Manage business units' },
           { label: 'Staff Management', icon: Users, to: '/settings/staff', sub: 'Add, edit, deactivate staff' },
+          { label: 'Attendance', icon: Clock, to: '/settings/attendance', sub: 'Staff clock-in, lateness and absence' },
           { label: 'Products', icon: Package, to: '/settings/products', sub: 'Manage products & categories' },
           { label: 'Warehouses', icon: Warehouse, to: '/settings/warehouses', sub: 'Add and manage warehouses' },
           { label: 'Expenses', icon: AlertCircle, to: '/accounting', sub: 'Admin-only expense tracking' },

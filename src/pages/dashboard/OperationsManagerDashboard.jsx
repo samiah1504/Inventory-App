@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase'
 import { StatCard } from '../../components/ui/Card'
 import { scopeToBusinesses } from '../../lib/businessScope'
 import { DisciplinaryBanner } from '../../components/staff/DisciplinaryBanner'
+import { ClockCard } from '../../components/attendance/ClockCard'
 import { accessFor } from '../../hooks/useStaff'
 
 function today() { return new Date().toISOString().split('T')[0] }
@@ -53,6 +54,7 @@ export function OperationsManagerDashboard() {
       <div className="px-4 -mt-4 space-y-4 pb-6">
 
         {/* Unread disciplinary notice for this employee */}
+        <ClockCard />
         <DisciplinaryBanner />
         <div className="grid grid-cols-2 gap-3">
           <StatCard

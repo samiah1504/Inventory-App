@@ -4,6 +4,7 @@ import { useAuthStore } from '../../stores/authStore'
 import { useInventory } from '../../hooks/useInventory'
 import { StatCard } from '../../components/ui/Card'
 import { DisciplinaryBanner } from '../../components/staff/DisciplinaryBanner'
+import { ClockCard } from '../../components/attendance/ClockCard'
 import { StockCountBanner } from '../../components/ui/StockCountBanner'
 
 export function InventoryDashboard() {
@@ -25,6 +26,7 @@ export function InventoryDashboard() {
       <div className="px-4 -mt-4 space-y-4 pb-6">
 
         {/* Unread disciplinary notice for this employee */}
+        <ClockCard />
         <DisciplinaryBanner />
         <StockCountBanner />
         <div className="grid grid-cols-2 gap-3">
