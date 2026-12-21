@@ -54,6 +54,8 @@ export function useMyClockSettings() {
       return data
     },
     staleTime: 60000,
+    // Pick up the CEO switching clock-in on without reopening the app
+    refetchInterval: 120000,
   })
 }
 

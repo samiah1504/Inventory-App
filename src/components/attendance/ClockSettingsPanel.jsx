@@ -21,14 +21,34 @@ export function ClockSettingsPanel({ staff }) {
   const toggleLoc = (id) => set({ clock_location_ids: f.clock_location_ids.includes(id) ? f.clock_location_ids.filter(x => x !== id) : [...f.clock_location_ids, id] })
   const valid = f.work_start < f.work_end && f.work_days.length > 0
 
+  const fieldsFor = (x) => {
+    // Attendance counts from the day clock-in is first switched on
+    const since = x.clock_in_required && (!staff.clock_in_required || !staff.clock_in_since)
+      ? { clock_in_since: lagosDate() } : {}
+    return { ...x, ...since, work_start: `${x.work_start}:00`, work_end: `${x.work_end}:00` }
+  }
+  // The on/off switch saves straight away, so it can't be left unsaved
+  const toggleOn = async () => {
+    const next = { ...f, clock_in_required: !f.clock_in_required }
+    if (next.clock_in_required && !(next.work_start < next.work_end && next.work_days.length)) { set(next); return }
+    setF(next)
+    try {
+      await save.mutateAsync({ staff_id: staff.id, fields: fieldsFor(next) })
+      setDirty(false)
+    } catch { setF(f) }
+  }
+
   return (
     <div className="bg-white rounded-2xl p-4 border border-gray-100">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Clock-in & working hours</p>
           <p className="text-[11px] text-gray-400 mt-0.5">Clock-in needs the phone at the warehouse and a live photo of it.</p>
+          <p className={`text-[11px] font-semibold mt-1 ${f.clock_in_required ? 'text-green-700' : 'text-gray-400'}`}>
+            {save.isPending ? 'Saving…' : f.clock_in_required ? 'On — the Clock in card shows on their Home screen' : 'Off'}
+          </p>
         </div>
-        <button onClick={() => set({ clock_in_required: !f.clock_in_required })} role="switch" aria-checked={f.clock_in_required}
+        <button onClick={toggleOn} disabled={save.isPending} role="switch" aria-checked={f.clock_in_required}
           className={`shrink-0 w-11 h-6 rounded-full relative transition-colors ${f.clock_in_required ? 'bg-yellow-400' : 'bg-gray-200'}`}>
           <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all ${f.clock_in_required ? 'left-[22px]' : 'left-0.5'}`} />
         </button>
@@ -83,14 +103,11 @@ export function ClockSettingsPanel({ staff }) {
         <Button className="w-full mt-3" size="sm" loading={save.isPending} disabled={f.clock_in_required && !valid}
           onClick={async () => {
             try {
-              // Attendance counts from the day clock-in is first switched on
-              const since = f.clock_in_required && (!staff.clock_in_required || !staff.clock_in_since)
-                ? { clock_in_since: lagosDate() } : {}
-              await save.mutateAsync({ staff_id: staff.id, fields: { ...f, ...since, work_start: `${f.work_start}:00`, work_end: `${f.work_end}:00` } })
+              await save.mutateAsync({ staff_id: staff.id, fields: fieldsFor(f) })
               setDirty(false)
             } catch { /* toast */ }
           }}>
-          {f.clock_in_required && !valid ? 'End time must be after start, with at least one day' : 'Save clock-in settings'}
+          {f.clock_in_required && !valid ? 'End time must be after start, with at least one day' : 'Save hours & days'}
         </Button>
       )}
     </div>
