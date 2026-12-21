@@ -8,6 +8,7 @@ import { formatCurrency } from '../../utils/format'
 import { Button } from '../../components/ui/Button'
 import { openDialer, openWhatsApp } from '../../utils/whatsapp'
 import { DisciplinaryBanner } from '../../components/staff/DisciplinaryBanner'
+import { ClockCard } from '../../components/attendance/ClockCard'
 
 export function CustomerSupportDashboard() {
   const { user } = useAuthStore()
@@ -27,6 +28,7 @@ export function CustomerSupportDashboard() {
       <div className="px-4 -mt-4 space-y-4 pb-6">
 
         {/* Unread disciplinary notice for this employee */}
+        <ClockCard />
         <DisciplinaryBanner />
         {/* Stats */}
         <div className="grid grid-cols-2 gap-3">

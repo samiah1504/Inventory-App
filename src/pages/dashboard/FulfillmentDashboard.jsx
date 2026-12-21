@@ -9,6 +9,7 @@ import { formatDate } from '../../utils/format'
 import { useReceiveTransfer, useTransferAtPark } from '../../hooks/useInventory'
 import { scopeToBusinesses } from '../../lib/businessScope'
 import { DisciplinaryBanner } from '../../components/staff/DisciplinaryBanner'
+import { ClockCard } from '../../components/attendance/ClockCard'
 
 export function FulfillmentDashboard() {
   const { user } = useAuthStore()
@@ -174,6 +175,7 @@ export function FulfillmentDashboard() {
       <div className="px-4 -mt-4 space-y-4 pb-6">
 
         {/* Unread disciplinary notice for this employee */}
+        <ClockCard />
         <DisciplinaryBanner />
 
         {/* Rescheduled deliveries due today or overdue — the morning reminder */}

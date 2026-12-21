@@ -36,6 +36,7 @@ import { AlertsPage } from './pages/settings/AlertsPage'
 import { DeleteOrdersPage } from './pages/settings/DeleteOrdersPage'
 import { DeleteStaffPage } from './pages/settings/DeleteStaffPage'
 import { DeletedOrderAuditPage } from './pages/settings/DeletedOrderAuditPage'
+import { AttendancePage } from './pages/settings/AttendancePage'
 import { useAuthStore } from './stores/authStore'
 import { accessFor } from './hooks/useStaff'
 import { canOpenInventory } from './lib/inventoryAccess'
@@ -165,6 +166,7 @@ export default function App() {
             <Route path="/settings/delete-orders" element={<DeleteOrdersPage />} />
             <Route path="/settings/delete-staff" element={<DeleteStaffPage />} />
             <Route path="/settings/deleted-audit" element={<DeletedOrderAuditPage />} />
+            <Route path="/settings/attendance" element={<AttendancePage />} />
             <Route path="/orders/:id/edit" element={<EditOrderPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

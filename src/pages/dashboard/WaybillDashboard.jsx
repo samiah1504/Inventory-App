@@ -7,6 +7,7 @@ import { StatCard } from '../../components/ui/Card'
 import { formatDate } from '../../utils/format'
 import { scopeToBusinesses } from '../../lib/businessScope'
 import { DisciplinaryBanner } from '../../components/staff/DisciplinaryBanner'
+import { ClockCard } from '../../components/attendance/ClockCard'
 
 const BATCH_STATUS = {
   created:  { label: 'To Pack',    color: 'bg-blue-100 text-blue-700' },
@@ -57,6 +58,7 @@ export function WaybillDashboard() {
       <div className="px-4 -mt-4 space-y-4 pb-6">
 
         {/* Unread disciplinary notice for this employee */}
+        <ClockCard />
         <DisciplinaryBanner />
         {/* Waybill batches by stage */}
         <div className="grid grid-cols-2 gap-3">
