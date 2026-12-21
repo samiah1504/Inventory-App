@@ -20,6 +20,7 @@ import { ProductCorrectionModal } from '../../components/orders/ProductCorrectio
 import { StockSourceModal } from '../../components/orders/StockSourceModal'
 import { canOpenInventory } from '../../lib/inventoryAccess'
 import { OrderStockBadge } from '../../components/orders/OrderStockBadge'
+import { lagosToday, lagosInputValue, fromLagosInput, lagosDate } from '../../lib/lagosTime'
 
 const STATUS_TRANSITIONS = {
   ceo: ['awaiting_waybill', 'waybilled', 'arrived_at_park', 'picked_up_from_park', 'received_at_warehouse', 'processing', 'delivered', 'partially_paid', 'paid', 'failed_delivery', 'cancelled', 'returned', 'customer_rescheduled'],
@@ -121,7 +122,7 @@ export function OrderDetailPage() {
   const [pendingStatus, setPendingStatus] = useState(null)
   const [showReasonModal, setShowReasonModal] = useState(false)
   const [showProcessingModal, setShowProcessingModal] = useState(false)
-  const [processingDate, setProcessingDate] = useState(new Date().toISOString().split('T')[0])
+  const [processingDate, setProcessingDate] = useState(lagosToday())
   const [showParkPickupModal, setShowParkPickupModal] = useState(false)
   const [parkForm, setParkForm] = useState({ rider_phone: '', pickup_time: '', notes: '' })
   const [showWhReceiptModal, setShowWhReceiptModal] = useState(false)
@@ -264,13 +265,13 @@ export function OrderDetailPage() {
       return
     }
     if (newStatus === 'picked_up_from_park') {
-      setParkForm({ rider_phone: '', pickup_time: new Date().toISOString().slice(0, 16), notes: '' })
+      setParkForm({ rider_phone: '', pickup_time: lagosInputValue(), notes: '' })
       setShowParkPickupModal(true)
       setShowStatusModal(false)
       return
     }
     if (newStatus === 'received_at_warehouse' && order.status === 'arrived_at_park') {
-      setWhForm({ qty: String(order.quantity || 1), time: new Date().toISOString().slice(0, 16), condition: 'good', notes: '' })
+      setWhForm({ qty: String(order.quantity || 1), time: lagosInputValue(), condition: 'good', notes: '' })
       setShowWhReceiptModal(true)
       setShowStatusModal(false)
       return
@@ -314,7 +315,7 @@ export function OrderDetailPage() {
       status: 'picked_up_from_park',
       extraSafe: {
         rider_phone: parkForm.rider_phone.trim(),
-        park_pickup_time: parkForm.pickup_time ? new Date(parkForm.pickup_time).toISOString() : new Date().toISOString(),
+        park_pickup_time: fromLagosInput(parkForm.pickup_time) || new Date().toISOString(),
       },
       timelineDesc: `Order picked up from ${order.state} State Park for direct delivery — rider ${parkForm.rider_phone.trim()}${parkForm.notes ? ` · ${parkForm.notes}` : ''} — by ${user?.name}`,
     })
@@ -332,7 +333,7 @@ export function OrderDetailPage() {
       status: 'received_at_warehouse',
       extraSafe: {
         warehouse_received_qty: Number(whForm.qty),
-        warehouse_received_time: whForm.time ? new Date(whForm.time).toISOString() : new Date().toISOString(),
+        warehouse_received_time: fromLagosInput(whForm.time) || new Date().toISOString(),
         warehouse_received_condition: whForm.condition,
       },
       timelineDesc: `Order transferred from ${order.state} State Park to warehouse — by ${user?.name}`,
@@ -522,8 +523,8 @@ export function OrderDetailPage() {
       const now = new Date()
       setParkSendForm({
         park_name: '', notes: '', destination: '',
-        date_sent: now.toISOString().split('T')[0],
-        time_sent: now.toTimeString().slice(0, 5),
+        date_sent: lagosDate(now),
+        time_sent: lagosInputValue(now).slice(11, 16),
         person: user?.name || '',
       })
       setShowParkSendModal(true)
@@ -784,8 +785,8 @@ export function OrderDetailPage() {
                       const now = new Date()
                       setParkSendForm({
                         park_name: '', notes: '', destination: '',
-                        date_sent: now.toISOString().split('T')[0],
-                        time_sent: now.toTimeString().slice(0, 5),
+                        date_sent: lagosDate(now),
+                        time_sent: lagosInputValue(now).slice(11, 16),
                         person: user?.name || '',
                       })
                       setShowParkSendModal(true)
@@ -1323,7 +1324,7 @@ export function OrderDetailPage() {
             </p>
           </div>
           <Input label="New Delivery Date" type="date" required
-            min={new Date().toISOString().slice(0, 10)}
+            min={lagosToday()}
             value={rescheduleForm.date}
             onChange={e => setRescheduleForm({ ...rescheduleForm, date: e.target.value })} />
           <Input label="Preferred Delivery Time (optional)" type="time"

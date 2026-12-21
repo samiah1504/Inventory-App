@@ -53,7 +53,7 @@ export function DeleteStockModal({ movement, row, slot, productName, warehouseNa
               {(movement.color || movement.size) && <span className="font-normal text-mute"> · {variantLabel(movement.color, movement.size)}</span>}
             </p>
             <p className="text-xs text-mute mt-0.5">
-              Received into {movement.warehouse?.name || warehouseName || 'warehouse'} on {new Date(movement.created_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}
+              Received into {movement.warehouse?.name || warehouseName || 'warehouse'} on {new Date(movement.created_at).toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', year: 'numeric' })}
               {movement.supplier ? ` from ${movement.supplier}` : ''}{movement.staff?.name ? ` · recorded by ${movement.staff.name}` : ''}
             </p>
             <p className="text-xs text-mute mt-2">This takes exactly these units back off the stock. If some have already been sold or moved, it will refuse — use Remove units instead.</p>

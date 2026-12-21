@@ -13,6 +13,7 @@ import { useAuthStore } from '../../stores/authStore'
 import { useBusinesses } from '../../hooks/useBusinesses'
 import { useAppStore } from '../../stores/appStore'
 import { formatCurrency, formatDate } from '../../utils/format'
+import { lagosToday, monthStartOf } from '../../lib/lagosTime'
 
 // Operational categories only — no salaries, rent, utilities or
 // marketing here; those stay admin-only in Accounting (CEO)
@@ -33,12 +34,12 @@ export const LOGISTICS_EXPENSE_TYPES = [
 
 const EMPTY_FORM = {
   business_id: '', expense_type: 'park_charges', amount: '',
-  date: new Date().toISOString().split('T')[0],
+  date: lagosToday(),
   description: '', paid_to: '', receipt_url: '',
 }
 
 function monthStart() {
-  const d = new Date(); d.setDate(1); return d.toISOString().split('T')[0]
+  return monthStartOf()
 }
 
 export function MyBusinessExpensesPage() {
@@ -49,7 +50,7 @@ export function MyBusinessExpensesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [dateFrom, setDateFrom] = useState(monthStart)
-  const [dateTo, setDateTo] = useState(new Date().toISOString().split('T')[0])
+  const [dateTo, setDateTo] = useState(lagosToday())
   const [showAdd, setShowAdd] = useState(searchParams.get('add') === '1')
   const [form, setForm] = useState(EMPTY_FORM)
 

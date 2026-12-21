@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../stores/authStore'
 import { useAppStore } from '../stores/appStore'
+import { lagosToday } from '../lib/lagosTime'
 
 // ═══════════════════════════════════════════════════════════════════
 // Staff Profile & Employment Contract pipeline.
@@ -297,7 +298,7 @@ export function buildContractBody(staff, profile, businessName, supervisorName) 
   return [
     `EMPLOYMENT CONTRACT`,
     ``,
-    `This Employment Contract is made on ${staff?.contract_date || new Date().toISOString().split('T')[0]} between:`,
+    `This Employment Contract is made on ${staff?.contract_date || lagosToday()} between:`,
     ``,
     `EMPLOYER: ${businessName || 'The Company'}`,
     `and`,
@@ -395,7 +396,7 @@ export function useAcceptContract() {
 export function useIssueStaffId() {
   return useProfileMutation(async ({ staffId, expiry }, user) => {
     const { error } = await supabase.from('staff_users').update({
-      id_card_issued_at: new Date().toISOString().split('T')[0],
+      id_card_issued_at: lagosToday(),
       id_card_expiry: expiry || null,
       updated_at: new Date().toISOString(),
     }).eq('id', staffId)

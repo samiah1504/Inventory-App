@@ -16,6 +16,7 @@ import { accessFor } from '../../hooks/useStaff'
 import { scopeToBusinesses } from '../../lib/businessScope'
 import { useAppStore } from '../../stores/appStore'
 import { formatCurrency, formatDate, formatDateTime } from '../../utils/format'
+import { lagosToday, lagosDate, monthStartOf, addDays } from '../../lib/lagosTime'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -45,18 +46,17 @@ const SORTS = [
 ]
 
 const typeLabel = (t) => (t || '').replace(/_/g, ' ')
-const iso = (d) => d.toISOString().split('T')[0]
+const iso = (d) => lagosDate(d)
 
 const EMPTY_FORM = {
   business_id: '', expense_type: 'misc', amount: '', description: '',
-  date: new Date().toISOString().split('T')[0], notes: '',
+  date: lagosToday(), notes: '',
   paid_to: '', payment_method: 'cash',
 }
 
 const DEFAULT_FILTERS = () => {
-  const d = new Date(); d.setDate(1)
   return {
-    search: '', dateFrom: iso(d), dateTo: iso(new Date()),
+    search: '', dateFrom: monthStartOf(), dateTo: lagosToday(),
     business: '', category: '', status: '', staff: '', method: '', state: '',
     sort: 'newest',
   }
@@ -100,7 +100,7 @@ export function AccountingPage() {
   const [f, setFilters]             = useState(() => {
     const base = DEFAULT_FILTERS()
     if (searchParams.get('today')) {
-      const t = iso(new Date())
+      const t = lagosToday()
       return { ...base, dateFrom: t, dateTo: t }
     }
     return base
@@ -120,9 +120,9 @@ export function AccountingPage() {
     setTab('list')
   }
 
-  const todayISO = iso(new Date())
-  const monthStart = useMemo(() => { const d = new Date(); d.setDate(1); return iso(d) }, [])
-  const weekStart = useMemo(() => { const d = new Date(); d.setDate(d.getDate() - 6); return iso(d) }, [])
+  const todayISO = lagosToday()
+  const monthStart = useMemo(() => monthStartOf(), [])
+  const weekStart = useMemo(() => addDays(lagosToday(), -6), [])
   const overviewFrom = weekStart < monthStart ? weekStart : monthStart
 
   // ── Queries ───────────────────────────────────────────────────────────────
@@ -325,7 +325,7 @@ export function AccountingPage() {
       expense_type: exp.expense_type || 'misc',
       amount: String(exp.amount ?? ''),
       description: exp.description || '',
-      date: exp.date || iso(new Date()),
+      date: exp.date || lagosToday(),
       notes: exp.notes || '',
       paid_to: exp.paid_to || '',
       payment_method: exp.payment_method || 'cash',

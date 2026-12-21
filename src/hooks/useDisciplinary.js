@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../stores/authStore'
 import { useAppStore } from '../stores/appStore'
+import { lagosToday } from '../lib/lagosTime'
 
 // Warning & Disciplinary Action module. The legacy staff_warnings feature
 // stays untouched — these hooks power the expanded flow: sanctions,
@@ -84,14 +85,14 @@ export function employeeStatus(a) {
   if (a.status === 'escalated') return 'Escalated'
   if (a.review_requested)       return 'Under review'
   if (a.employee_acknowledged_at) {
-    if (a.review_date && a.review_date >= new Date().toISOString().split('T')[0]) return 'Improvement period active'
+    if (a.review_date && a.review_date >= lagosToday()) return 'Improvement period active'
     return 'Read'
   }
   if (a.employee_opened_at) return 'Read'
   return 'Unread'
 }
 
-export const monthISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+export const monthISO = (d) => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` : lagosToday().slice(0, 7)
 export const monthLabel = (ym) => {
   if (!ym) return '—'
   const [y, m] = ym.split('-').map(Number)
@@ -344,7 +345,7 @@ export function useCreateDisciplinary() {
         throw new Error('Enter how many months the deduction runs for')
       }
     }
-    if (form.incident_date && form.incident_date > new Date().toISOString().split('T')[0]) {
+    if (form.incident_date && form.incident_date > lagosToday()) {
       throw new Error('Incident date cannot be in the future')
     }
 

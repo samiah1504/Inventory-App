@@ -1,3 +1,5 @@
+import { now as lagosNow } from '../lib/lagosTime'
+
 export function formatCurrency(amount) {
   if (amount === null || amount === undefined || isNaN(amount)) return '₦0.00'
   return `₦${Number(amount).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
@@ -6,21 +8,21 @@ export function formatCurrency(amount) {
 export function formatDate(dateStr) {
   if (!dateStr) return ''
   const d = new Date(dateStr)
-  return d.toLocaleDateString('en-NG', { day: '2-digit', month: 'short', year: 'numeric' })
+  return d.toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos', day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 export function formatDateTime(dateStr) {
   if (!dateStr) return ''
   const d = new Date(dateStr)
   return d.toLocaleString('en-NG', {
-    day: '2-digit', month: 'short', year: 'numeric',
+    timeZone: 'Africa/Lagos', day: '2-digit', month: 'short', year: 'numeric',
     hour: '2-digit', minute: '2-digit', hour12: true
   })
 }
 
 export function formatRelative(dateStr) {
   if (!dateStr) return ''
-  const now = new Date()
+  const now = lagosNow()
   const d = new Date(dateStr)
   const diffMs = now - d
   const diffMins = Math.floor(diffMs / 60000)

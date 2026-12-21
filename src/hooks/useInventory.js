@@ -5,6 +5,7 @@ import { useAppStore } from '../stores/appStore'
 import { scopeToBusinesses } from '../lib/businessScope'
 import { applyStock } from '../lib/inventoryCore'
 import { scopeToWarehouses, allowedWarehouseIds, pgList, isCompanyAdmin } from '../lib/inventoryAccess'
+import { lagosToday } from '../lib/lagosTime'
 
 export function useInventory(filters = {}) {
   const { user } = useAuthStore()
@@ -204,7 +205,7 @@ export function useTransferStock() {
           id: transferId,
           transfer_number, product_id, product_name, quantity: qty,
           from_warehouse_id, to_warehouse_id,
-          date_transferred: date || new Date().toISOString().split('T')[0],
+          date_transferred: date || lagosToday(),
           status: 'in_transit',
           notes,
           created_by: user?.id,
@@ -527,7 +528,7 @@ export function useDeleteStock() {
             productId: movement.product_id, warehouseId: movement.warehouse_id, businessId: movement.business_id,
             qty: -qty, color: movement.color, size: movement.size,
             type: 'stock_deleted', refId: movement.id, refType: 'movement_undo', staffId: user?.id,
-            notes: `Delivery of ${qty} deleted (recorded ${new Date(movement.created_at).toLocaleDateString('en-NG')}) — ${by}`,
+            notes: `Delivery of ${qty} deleted (recorded ${new Date(movement.created_at).toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos' })}) — ${by}`,
           })
         } catch (e) {
           throw new Error(`Can't delete this delivery: ${e.message}. Some of these units may already be sold or moved — use Remove units instead.`)

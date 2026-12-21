@@ -13,6 +13,7 @@ import { useAuthStore } from '../../stores/authStore'
 import { useAppStore } from '../../stores/appStore'
 import { supabase } from '../../lib/supabase'
 import { StockSourceModal } from '../../components/orders/StockSourceModal'
+import { lagosToday } from '../../lib/lagosTime'
 
 const TABS = [
   { key: 'new', label: 'New / Review' },
@@ -44,7 +45,7 @@ export function FulfillmentPage() {
   const updateStatus = useUpdateOrderStatus()
   const advanceBatch = useAdvanceBatchStatus()
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = lagosToday()
 
   const ACTIVE_STATUSES = ['new', 'awaiting_waybill', 'waybilled', 'arrived_at_park', 'picked_up_from_park', 'received_at_warehouse', 'processing']
 

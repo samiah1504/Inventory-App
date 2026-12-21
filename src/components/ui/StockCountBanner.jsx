@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { ClipboardCheck } from 'lucide-react'
 import { useAuthStore } from '../../stores/authStore'
 import { useWeeklyCountStatus } from '../../hooks/useStockFlow'
+import { lagosDow } from '../../lib/lagosTime'
 
 // Monday stock-take reminder (counters) / approvals waiting (CEO)
 export function StockCountBanner({ mode = 'count' }) {
@@ -26,7 +27,7 @@ export function StockCountBanner({ mode = 'count' }) {
   }
 
   if (status.doneThisWeek) return null
-  const isMonday = new Date().getDay() === 1
+  const isMonday = lagosDow() === 1
   return (
     <button onClick={() => navigate('/inventory?tab=count')}
       className={`w-full text-left rounded-2xl p-4 flex gap-3 items-center active:scale-[0.99] border ${isMonday ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}>

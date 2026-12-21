@@ -10,6 +10,7 @@ import {
   CAN_APPROVE, computeDeduction, monthISO, monthLabel, addMonths,
   useCreateDisciplinary, useDisciplinarySettings, SUGGESTED_TEMPLATE,
 } from '../../hooks/useDisciplinary'
+import { lagosToday } from '../../lib/lagosTime'
 
 const STEPS = ['Incident', 'Category', 'Sanction', 'Improvement', 'Review']
 
@@ -22,7 +23,7 @@ const EMPTY = {
   sanction_type: '', sanction_details: '',
   deduction_type: 'percent', percentage: '', fixed_amount: '',
   salary_month: monthISO(), duration_type: 'one_month', number_of_months: '2',
-  effective_date: new Date().toISOString().split('T')[0],
+  effective_date: lagosToday(),
   review_date: '', management_note: '',
   attachment_urls: [{ url: '', name: '', type: 'screenshot' }],
 }
@@ -57,7 +58,7 @@ export function DisciplinaryModal({ staff, isOpen, onClose }) {
     return g
   }, [filteredCats])
 
-  const todayISO = new Date().toISOString().split('T')[0]
+  const todayISO = lagosToday()
 
   // Per-step validation
   const stepValid = [

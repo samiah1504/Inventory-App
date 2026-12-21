@@ -12,13 +12,14 @@ import { StockCountBanner } from '../../components/ui/StockCountBanner'
 import { ClockCard } from '../../components/attendance/ClockCard'
 import { AttendanceSummary } from '../../components/attendance/AttendanceSummary'
 import { formatCurrency, formatDateTime } from '../../utils/format'
+import { lagosToday, monthStartOf, lagosHour } from '../../lib/lagosTime'
+import { LiveClock } from '../../components/ui/LiveClock'
 
-const iso = (d) => d.toISOString().split('T')[0]
-const todayStr = () => iso(new Date())
-const monthStartStr = () => { const d = new Date(); d.setDate(1); return iso(d) }
+const todayStr = () => lagosToday()
+const monthStartStr = () => monthStartOf()
 
 function greeting() {
-  const h = new Date().getHours()
+  const h = lagosHour()
   if (h < 12) return 'Good morning'
   if (h < 17) return 'Good afternoon'
   return 'Good evening'
@@ -43,7 +44,7 @@ export function CeoDashboard() {
     queryFn: async () => {
       const { data } = await supabase.from('orders')
         .select('id, status, total_amount, amount_paid, business_id')
-        .gte('created_at', `${today}T00:00:00`)
+        .gte('created_at', `${today}T00:00:00+01:00`)
       return data || []
     },
     staleTime: 30000,
@@ -68,7 +69,7 @@ export function CeoDashboard() {
         rows(supabase.from('orders').select('id, business_id, total_amount, amount_paid').eq('status', 'partially_paid')),
         count(supabase.from('orders').select('*', { count: 'exact', head: true }).eq('delivery_fee_pending', true).then(r => r, () => ({ count: 0 }))),
         rows(supabase.from('orders').select('id, return_decision').eq('status', 'returned')),
-        rows(supabase.from('orders').select('id, amount_paid, total_amount').gte('paid_at', `${today}T00:00:00`)),
+        rows(supabase.from('orders').select('id, amount_paid, total_amount').gte('paid_at', `${today}T00:00:00+01:00`)),
         count(supabase.from('warehouse_transfers').select('*', { count: 'exact', head: true }).eq('status', 'in_transit').then(r => r, () => ({ count: 0 }))),
         count(supabase.from('staff_leave').select('*', { count: 'exact', head: true }).eq('status', 'pending').then(r => r, () => ({ count: 0 }))),
         count(supabase.from('staff_users').select('*', { count: 'exact', head: true }).eq('is_active', true)),
@@ -229,6 +230,7 @@ export function CeoDashboard() {
         <p className="text-yellow-400 text-sm font-medium">{greeting()}</p>
         <h1 className="text-2xl font-bold">{user?.name}</h1>
         <p className="text-gray-400 text-sm mt-0.5">{user?.staff_code} · Executive view</p>
+        <LiveClock variant="dark" />
       </div>
 
       <div className="px-4 -mt-4 space-y-4 pb-8">

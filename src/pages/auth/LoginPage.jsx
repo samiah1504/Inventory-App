@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase'
 import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { Modal } from '../../components/ui/Modal'
+import { LiveClock } from '../../components/ui/LiveClock'
 
 export function LoginPage() {
   const [username, setUsername] = useState('')
@@ -59,6 +60,7 @@ export function LoginPage() {
         </div>
         <h1 className="text-3xl font-bold text-white mb-1">MaalOps</h1>
         <p className="text-blue-200 text-sm">Internal Operations System</p>
+        <LiveClock variant="onBrand" className="mt-3 text-center" />
       </div>
 
       {/* Form card */}

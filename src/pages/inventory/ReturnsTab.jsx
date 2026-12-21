@@ -8,6 +8,7 @@ import { Input, Select, Textarea } from '../../components/ui/Input'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { SkeletonList } from '../../components/ui/Skeleton'
 import { formatDate, formatCurrency } from '../../utils/format'
+import { lagosToday } from '../../lib/lagosTime'
 
 const REASONS = [
   { key: 'changed_mind',         label: 'Customer changed mind' },
@@ -80,7 +81,7 @@ export function ReturnsTab({ canManage }) {
     setProcessing(ret)
     setForm({
       ...emptyForm,
-      return_date: ret.return_date || new Date().toISOString().split('T')[0],
+      return_date: ret.return_date || lagosToday(),
       reason: ret.reason || '',
       customer_resolution: '',
     })
@@ -194,7 +195,7 @@ export function ReturnsTab({ canManage }) {
                           <div className="flex-1 min-w-0">
                             <p className="text-xs text-gray-700">{t.description || t.action}</p>
                             <p className="text-[11px] text-gray-400">
-                              {new Date(t.created_at).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                              {new Date(t.created_at).toLocaleString('en-NG', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                               {t.staff_name ? ` · ${t.staff_name}` : ''}
                             </p>
                           </div>

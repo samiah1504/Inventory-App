@@ -75,8 +75,8 @@ export function DeleteOrdersPage() {
       if (bizFilter) q = q.eq('business_id', bizFilter)
       if (statusFilter) q = q.eq('status', statusFilter)
       if (stateFilter) q = q.eq('state', stateFilter)
-      if (dateFrom) q = q.gte('created_at', `${dateFrom}T00:00:00`)
-      if (dateTo) q = q.lte('created_at', `${dateTo}T23:59:59`)
+      if (dateFrom) q = q.gte('created_at', `${dateFrom}T00:00:00+01:00`)
+      if (dateTo) q = q.lte('created_at', `${dateTo}T23:59:59.999+01:00`)
       const { data, error } = await q
       if (error) throw error
       return data || []
@@ -285,7 +285,7 @@ export function DeleteOrdersPage() {
             <div className="min-w-0">
               <p className="text-xs font-semibold text-gray-700">Deletion Self-Test</p>
               <p className="text-[11px] text-gray-400">
-                Checks the database end to end · App build {new Date(__BUILD_TIME__).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                Checks the database end to end · App build {new Date(__BUILD_TIME__).toLocaleString('en-NG', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
               </p>
             </div>
             <Button size="sm" variant="secondary" loading={testing} onClick={runSelfTest}>Run Test</Button>

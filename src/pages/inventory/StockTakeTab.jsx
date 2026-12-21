@@ -12,6 +12,7 @@ import { Select, Textarea } from '../../components/ui/Input'
 import { SkeletonList } from '../../components/ui/Skeleton'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { formatDate, formatDateTime } from '../../utils/format'
+import { lagosDow } from '../../lib/lagosTime'
 
 const LINE_STATUS = {
   matched:  { label: 'Matches',            color: 'bg-green-50 text-green-700' },
@@ -42,7 +43,7 @@ export function StockTakeTab({ canCount }) {
     )
   }
 
-  const isMonday = new Date().getDay() === 1
+  const isMonday = lagosDow() === 1
   return (
     <div className="space-y-3">
       <div className={`rounded-lg p-4 border ${status.doneThisWeek ? 'bg-green-50 border-green-100' : 'bg-amber-50 border-amber-200'}`}>

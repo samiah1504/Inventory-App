@@ -1,6 +1,7 @@
 import { ArrowLeft, Wifi, WifiOff } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../../stores/appStore'
+import { LiveClock } from '../ui/LiveClock'
 
 export function TopBar({ title, back, backTo, actions, subtitle }) {
   const navigate = useNavigate()
@@ -18,9 +19,10 @@ export function TopBar({ title, back, backTo, actions, subtitle }) {
           </button>
         )}
         <div className="flex-1 min-w-0">
-          <h1 className="text-base font-semibold text-gray-900 leading-tight">{title}</h1>
-          {subtitle && <p className="text-xs text-gray-500">{subtitle}</p>}
+          <h1 className="text-base font-semibold text-gray-900 leading-tight truncate">{title}</h1>
+          {subtitle && <p className="text-xs text-gray-500 truncate">{subtitle}</p>}
         </div>
+        <LiveClock variant="bar" />
         {!isOnline && (
           <div className="flex items-center gap-1 text-amber-600 bg-amber-50 px-2 py-1 rounded-full">
             <WifiOff size={12} />

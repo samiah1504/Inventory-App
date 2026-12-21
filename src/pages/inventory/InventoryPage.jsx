@@ -22,6 +22,8 @@ import { StockTakeTab } from './StockTakeTab'
 import { ProductDetail } from './ProductDetail'
 import { Btn, fmt } from './ui'
 import { VariantRows, variantRowsValid, VariantSelect, variantFromKey } from './VariantFields'
+import { lagosToday } from '../../lib/lagosTime'
+import { LiveClock } from '../../components/ui/LiveClock'
 
 const SECTIONS = [
   { key: 'overview', label: 'Overview' },
@@ -50,7 +52,7 @@ function resolveTab(params) {
   return { tab: SECTIONS.some(s => s.key === t) ? t : 'overview', sub: params.get('view') || undefined }
 }
 
-const today = () => new Date().toISOString().split('T')[0]
+const today = () => lagosToday()
 const emptyStock = () => ({ product_id: '', warehouse_id: '', business_id: '', quantity: '', unit_cost: '', supplier: '', notes: '', date: today() })
 const emptyTransfer = () => ({ product_id: '', from_warehouse_id: '', to_warehouse_id: '', quantity: '', notes: '', date: today() })
 
@@ -210,6 +212,7 @@ export function InventoryPage() {
                 {readOnly && <span className="inline-flex items-center gap-1 rounded border border-line px-1.5 py-0.5 text-[11px] font-semibold text-mute"><Eye size={12} />View only</span>}
                 {!isOnline && <span className="inline-flex items-center gap-1 rounded border border-[#F0DFAE] bg-brand-wash px-1.5 py-0.5 text-[11px] font-semibold text-brand-ink"><WifiOff size={12} />Offline</span>}
               </div>
+              <LiveClock variant="light" className="mt-1" />
               <p className="text-[13px] text-mute mt-0.5">
                 Monitor stock levels, warehouse distribution and inventory condition.
                 {limited && <> Showing your {fmt(model.warehouses.length)} assigned warehouse{model.warehouses.length === 1 ? '' : 's'}.</>}

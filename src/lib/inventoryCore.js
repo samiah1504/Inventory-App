@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { weekStartOf, lagosDate } from './lagosTime'
 
 // ═══════════════════════════════════════════════════════════════════
 // The ONE way to change stock.
@@ -214,12 +215,7 @@ export async function stockWarning(order, message, staff) {
   return message
 }
 
-// Monday of the week containing `d` (YYYY-MM-DD, local time)
-export function weekStart(d = new Date()) {
-  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate())
-  const day = x.getDay() // 0 Sun … 6 Sat
-  x.setDate(x.getDate() - ((day + 6) % 7))
-  const mm = String(x.getMonth() + 1).padStart(2, '0')
-  const dd = String(x.getDate()).padStart(2, '0')
-  return `${x.getFullYear()}-${mm}-${dd}`
+// Monday of the Nigerian-time week containing `d` (YYYY-MM-DD)
+export function weekStart(d) {
+  return weekStartOf(d ? lagosDate(d) : undefined)
 }

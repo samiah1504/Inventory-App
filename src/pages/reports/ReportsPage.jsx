@@ -19,6 +19,7 @@ import {
 import { Select, Input } from '../../components/ui/Input'
 import { Modal } from '../../components/ui/Modal'
 import { useBusinesses, useProducts, useWarehouses } from '../../hooks/useBusinesses'
+import { lagosToday, lagosDate, monthStartOf, weekStartOf, addDays } from '../../lib/lagosTime'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -263,9 +264,9 @@ export function ReportsPage() {
   const navigate = useNavigate()
   const [tab, setTab] = useState(searchParams.get('tab') || 'overview')
   const [dateFrom, setDateFrom] = useState(() => {
-    const d = new Date(); d.setDate(1); return d.toISOString().split('T')[0]
+    return monthStartOf()
   })
-  const [dateTo, setDateTo]   = useState(new Date().toISOString().split('T')[0])
+  const [dateTo, setDateTo]   = useState(lagosToday())
   const [businessId, setBusinessId] = useState('')
   const [showExportMenu, setShowExportMenu] = useState(false)
   const exportRef = useRef(null)
@@ -308,25 +309,20 @@ export function ReportsPage() {
   // ── Period presets ────────────────────────────────────────────────────────
 
   function applyPreset(preset) {
-    const now = new Date()
-    const todayISO = now.toISOString().split('T')[0]
+    const todayISO = lagosToday()
     if (preset === 'today') {
       setDateFrom(todayISO); setDateTo(todayISO)
     } else if (preset === 'week') {
-      const monday = new Date(now)
-      monday.setDate(now.getDate() - ((now.getDay() + 6) % 7))
-      setDateFrom(monday.toISOString().split('T')[0]); setDateTo(todayISO)
+      setDateFrom(weekStartOf(todayISO)); setDateTo(todayISO)
     } else if (preset === 'month') {
-      setDateFrom(`${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`)
+      setDateFrom(monthStartOf(todayISO))
       setDateTo(todayISO)
     } else if (preset === 'lastmonth') {
-      const firstOfThis = new Date(now.getFullYear(), now.getMonth(), 1)
-      const lastOfPrev  = new Date(firstOfThis - 1)
-      const firstOfPrev = new Date(lastOfPrev.getFullYear(), lastOfPrev.getMonth(), 1)
-      setDateFrom(firstOfPrev.toISOString().split('T')[0])
-      setDateTo(lastOfPrev.toISOString().split('T')[0])
+      const lastOfPrev = addDays(monthStartOf(todayISO), -1)
+      setDateFrom(monthStartOf(lastOfPrev))
+      setDateTo(lastOfPrev)
     } else if (preset === 'year') {
-      setDateFrom(`${now.getFullYear()}-01-01`)
+      setDateFrom(`${todayISO.slice(0, 4)}-01-01`)
       setDateTo(todayISO)
     }
   }
@@ -343,7 +339,7 @@ export function ReportsPage() {
         let q = supabase
           .from('orders')
           .select('id, order_number, customer_name, customer_phone, status, state, source, product_id, product_name, quantity, total_amount, amount_paid, balance_amount, created_by, created_at, paid_at, business_id, items_data')
-          .or(`and(created_at.gte.${dateFrom}T00:00:00,created_at.lte.${dateTo}T23:59:59),and(paid_at.gte.${dateFrom}T00:00:00,paid_at.lte.${dateTo}T23:59:59)`)
+          .or(`and(created_at.gte.${dateFrom}T00:00:00+01:00,created_at.lte.${dateTo}T23:59:59.999+01:00),and(paid_at.gte.${dateFrom}T00:00:00+01:00,paid_at.lte.${dateTo}T23:59:59.999+01:00)`)
           .order('created_at', { ascending: false })
         if (businessId) q = q.eq('business_id', businessId)
         q = scopeToBusinesses(q, user)
@@ -367,8 +363,8 @@ export function ReportsPage() {
         const { data: events, error } = await supabase.from('order_timeline')
           .select('order_id, staff_name, created_at')
           .eq('action', 'customer_rescheduled')
-          .gte('created_at', `${dateFrom}T00:00:00`)
-          .lte('created_at', `${dateTo}T23:59:59`)
+          .gte('created_at', `${dateFrom}T00:00:00+01:00`)
+          .lte('created_at', `${dateTo}T23:59:59.999+01:00`)
         if (error) throw error
         const evts = events || []
         if (evts.length === 0) return { events: [], orders: [] }
@@ -503,8 +499,8 @@ export function ReportsPage() {
         const { data, error } = await supabase
           .from('orders')
           .select('created_by, status, staff:staff_users!orders_created_by_fkey(name, staff_code)')
-          .gte('created_at', `${dateFrom}T00:00:00`)
-          .lte('created_at', `${dateTo}T23:59:59`)
+          .gte('created_at', `${dateFrom}T00:00:00+01:00`)
+          .lte('created_at', `${dateTo}T23:59:59.999+01:00`)
         if (error) throw error
         return data || []
       } catch { return [] }
@@ -538,8 +534,8 @@ export function ReportsPage() {
         let q = supabase
           .from('inventory_movements')
           .select('*, product:products(name), warehouse:warehouses(name)')
-          .gte('created_at', `${dateFrom}T00:00:00`)
-          .lte('created_at', `${dateTo}T23:59:59`)
+          .gte('created_at', `${dateFrom}T00:00:00+01:00`)
+          .lte('created_at', `${dateTo}T23:59:59.999+01:00`)
           .order('created_at', { ascending: false })
         if (businessId) q = q.eq('business_id', businessId)
         q = scopeToBusinesses(q, user)
@@ -575,7 +571,7 @@ export function ReportsPage() {
   // ── Derived stats ─────────────────────────────────────────────────────────
 
   const fetchedOrders = ordersReport.data || []
-  const tsInRange = (ts) => !!ts && ts >= `${dateFrom}T00:00:00` && ts.slice(0, 10) <= dateTo
+  const tsInRange = (ts) => { if (!ts) return false; const d = lagosDate(new Date(ts)); return d >= dateFrom && d <= dateTo }
   // Volume/status metrics: orders CREATED in the period (as before)
   const orders = useMemo(() => fetchedOrders.filter(o => tsInRange(o.created_at)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -830,11 +826,11 @@ export function ReportsPage() {
     enabled: tab === 'profit' && isCeo,
     queryFn: async () => {
       try {
-        const start = new Date(); start.setDate(1); start.setMonth(start.getMonth() - 5)
-        const startISO = start.toISOString().split('T')[0]
+        let startISO = monthStartOf()
+        for (let i = 0; i < 5; i++) startISO = monthStartOf(addDays(startISO, -1))
         let oq = supabase.from('orders')
           .select('id, status, total_amount, amount_paid, created_at, paid_at, business_id, product_id, product_name, quantity, items_data')
-          .or(`created_at.gte.${startISO}T00:00:00,paid_at.gte.${startISO}T00:00:00`)
+          .or(`created_at.gte.${startISO}T00:00:00+01:00,paid_at.gte.${startISO}T00:00:00+01:00`)
           .in('status', ['paid', 'partially_paid'])
         if (businessId) oq = oq.eq('business_id', businessId)
         oq = scopeToBusinesses(oq, user)
@@ -860,7 +856,7 @@ export function ReportsPage() {
       const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
       const pl = computePL(
         // Revenue lands in the month the payment was recorded (cash basis)
-        t.orders.filter(o => ((o.paid_at || o.created_at) || '').startsWith(ym)),
+        t.orders.filter(o => { const ts = o.paid_at || o.created_at; return !!ts && lagosDate(new Date(ts)).startsWith(ym) }),
         t.expenses.filter(e => (e.date || '').startsWith(ym)),
         plCatalog.byId, plCatalog.byName, null,
       )
@@ -938,7 +934,7 @@ export function ReportsPage() {
     if (key === 'orders') {
       return [
         { title: 'Orders', rows: orders.map(o => ({
-          'Order #': o.order_number || '', Date: o.created_at?.slice(0, 10) || '', Customer: o.customer_name || '',
+          'Order #': o.order_number || '', Date: o.created_at ? lagosDate(new Date(o.created_at)) : '', Customer: o.customer_name || '',
           Phone: o.customer_phone || '', Business: bizOf(o.business_id), State: o.state || '', Source: o.source || '',
           Products: itemsText(o), Status: (o.status || '').replace(/_/g, ' '),
           'Total (NGN)': naira(o.total_amount), 'Paid (NGN)': naira(o.amount_paid), 'Balance (NGN)': naira(o.balance_amount),
@@ -1025,7 +1021,7 @@ export function ReportsPage() {
           State: i.warehouse?.state || '', Available: Number(i.quantity_available) || 0,
           'On shelf': Number(i.quantity_physical) || 0, 'Low-stock level': i.low_stock_threshold ?? 5 })) },
         { title: 'Stock movements', rows: (inventoryMovements.data || []).map(m => ({
-          Date: m.created_at?.slice(0, 10) || '', Product: m.product?.name || '', Warehouse: m.warehouse?.name || '',
+          Date: m.created_at ? lagosDate(new Date(m.created_at)) : '', Product: m.product?.name || '', Warehouse: m.warehouse?.name || '',
           Movement: (m.movement_type || '').replace(/_/g, ' '), 'Colour/size': [m.color, m.size].filter(Boolean).join(' / '),
           Quantity: Number(m.quantity) || 0, Notes: m.notes || '' })) },
       ]
@@ -1425,7 +1421,7 @@ export function ReportsPage() {
                               t.order?.order_number,
                               t.order?.business?.name,
                               t.staff_name,
-                              new Date(t.created_at).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                              new Date(t.created_at).toLocaleString('en-NG', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
                             ].filter(Boolean).join(' · ')}
                           </p>
                         </div>
@@ -2293,7 +2289,7 @@ export function ReportsPage() {
                         <div key={m.id} className="px-4 py-2.5 flex items-center justify-between gap-2">
                           <div className="flex-1 min-w-0">
                             <p className="text-sm text-gray-900 truncate">{m.product?.name}</p>
-                            <p className="text-xs text-gray-400">{m.warehouse?.name} · {m.created_at?.slice(0, 10)}</p>
+                            <p className="text-xs text-gray-400">{m.warehouse?.name} · {m.created_at ? lagosDate(new Date(m.created_at)) : ''}</p>
                             {m.supplier && <p className="text-xs text-gray-400">From: {m.supplier}</p>}
                           </div>
                           <div className="text-right shrink-0">
