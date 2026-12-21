@@ -6,6 +6,7 @@ import { passwordUpdatePayload } from '../../lib/passwords'
 import { useAuthStore } from '../../stores/authStore'
 import { Input } from '../../components/ui/Input'
 import { Button } from '../../components/ui/Button'
+import { LiveClock } from '../../components/ui/LiveClock'
 
 // Forced password change after a temporary password reset — the app
 // stays locked behind this screen until a new password is saved.
@@ -36,7 +37,8 @@ export function ChangePasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4 gap-3">
+      <LiveClock variant="light" />
       <div className="w-full max-w-sm bg-white rounded-2xl border border-gray-100 p-6">
         <div className="flex items-center gap-2 mb-1">
           <ShieldCheck size={18} className="text-gray-700" />

@@ -26,6 +26,7 @@ import { EmploymentTab, ContractTab } from './StaffHrTabs'
 import { DisciplinaryModal } from '../../components/staff/DisciplinaryModal'
 import { ClockSettingsPanel } from '../../components/attendance/ClockSettingsPanel'
 import { DisciplinaryHistory, DisciplinarySettingsModal } from '../../components/staff/DisciplinaryHistory'
+import { lagosToday } from '../../lib/lagosTime'
 
 const TABS = [
   { key: 'profile',     label: 'Profile' },
@@ -112,7 +113,7 @@ export function StaffDetailPage() {
   const [warningForm, setWarningForm] = useState({
     warning_type: 'verbal', category: '', incident_details: '',
     corrective_action: '', review_date: '', consequence: '',
-    date_issued: new Date().toISOString().split('T')[0],
+    date_issued: lagosToday(),
   })
   const [docForm, setDocForm] = useState({ category: 'other', title: '', file_url: '', body: '', notes: '' })
 
@@ -737,7 +738,7 @@ export function StaffDetailPage() {
                 const w = await issueWarning.mutateAsync({ ...warningForm, staff_id: staff.id })
                 setShowWarningForm(false)
                 if (w) warningDoc(w)
-                setWarningForm({ warning_type: 'verbal', category: '', incident_details: '', corrective_action: '', review_date: '', consequence: '', date_issued: new Date().toISOString().split('T')[0] })
+                setWarningForm({ warning_type: 'verbal', category: '', incident_details: '', corrective_action: '', review_date: '', consequence: '', date_issued: lagosToday() })
               }}>
               Issue Warning
             </Button>

@@ -6,6 +6,7 @@ import { StatCard } from '../../components/ui/Card'
 import { DisciplinaryBanner } from '../../components/staff/DisciplinaryBanner'
 import { ClockCard } from '../../components/attendance/ClockCard'
 import { StockCountBanner } from '../../components/ui/StockCountBanner'
+import { LiveClock } from '../../components/ui/LiveClock'
 
 export function InventoryDashboard() {
   const { user } = useAuthStore()
@@ -22,6 +23,7 @@ export function InventoryDashboard() {
         <p className="text-yellow-400 text-sm font-medium">Inventory</p>
         <h1 className="text-2xl font-bold">{user?.name}</h1>
         <p className="text-gray-400 text-sm mt-0.5">{user?.staff_code}</p>
+        <LiveClock variant="dark" />
       </div>
       <div className="px-4 -mt-4 space-y-4 pb-6">
 

@@ -4,6 +4,7 @@ import { useAuthStore } from '../stores/authStore'
 import { useAppStore } from '../stores/appStore'
 import { applyStock } from '../lib/inventoryCore'
 import { recordDamaged } from '../lib/stockOps'
+import { lagosToday } from '../lib/lagosTime'
 
 export const CONTACT_ROLES = [
   { value: 'driver',       label: 'Driver' },
@@ -232,7 +233,7 @@ export function useHoldingWaybilled() {
           expense_type: 'waybill',
           amount: Number(form.expense),
           description: `Holding queue waybill: ${item.product_name} → ${destination}`,
-          date: form.date_shipped || new Date().toISOString().split('T')[0],
+          date: form.date_shipped || lagosToday(),
           category: 'operational',
           is_admin_only: false,
           staff_id: user?.id || null,

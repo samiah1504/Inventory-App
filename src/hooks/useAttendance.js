@@ -8,17 +8,14 @@ import { useAppStore } from '../stores/appStore'
 // the database (attendance_clock); the app only reads attendance.
 // ═══════════════════════════════════════════════════════════════════
 
-export const TZ = 'Africa/Lagos'
+export { TZ, lagosDate } from '../lib/lagosTime'
+import { lagosDate, now as lagosNow } from '../lib/lagosTime'
 export const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] // 1..7
 
-// YYYY-MM-DD for "now" (or a Date) in Lagos
-export function lagosDate(d = new Date()) {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
-}
 // Minutes since midnight in Lagos
-export function lagosMinutes(d = new Date()) {
-  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: false }).format(d).split(':')
-  return Number(h) * 60 + Number(m)
+export function lagosMinutes(d = lagosNow()) {
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hour12: false }).format(d).split(':')
+  return (Number(h) % 24) * 60 + Number(m)
 }
 // ISO weekday 1..7 of a YYYY-MM-DD date
 export function isoDow(dateStr) {
@@ -26,7 +23,7 @@ export function isoDow(dateStr) {
   return d === 0 ? 7 : d
 }
 export const timeToMin = (t) => { if (!t) return null; const [h, m] = String(t).split(':'); return Number(h) * 60 + Number(m) }
-export const fmtTime = (iso) => iso ? new Date(iso).toLocaleTimeString('en-NG', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }) : '—'
+export const fmtTime = (iso) => iso ? new Date(iso).toLocaleTimeString('en-NG', { timeZone: 'Africa/Lagos', hour: 'numeric', minute: '2-digit' }) : '—'
 export const fmtHM = (t) => { // '08:30:00' → 8:30am
   const m = timeToMin(t); if (m == null) return '—'
   const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0')
@@ -247,7 +244,7 @@ export function useSaveWarehouseLocation() {
 
 // Status of one person on one day (for the CEO board and reports)
 //   present | late | excused | day_off_worked | not_yet | absent | on_leave | day_off
-export function dayStatus(staff, dateStr, record, leaves, now = new Date()) {
+export function dayStatus(staff, dateStr, record, leaves, now = lagosNow()) {
   if (record) {
     if (record.status === 'late') return 'late'
     if (record.status === 'excused') return 'excused'

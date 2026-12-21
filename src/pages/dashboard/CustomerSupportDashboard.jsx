@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/Button'
 import { openDialer, openWhatsApp } from '../../utils/whatsapp'
 import { DisciplinaryBanner } from '../../components/staff/DisciplinaryBanner'
 import { ClockCard } from '../../components/attendance/ClockCard'
+import { LiveClock } from '../../components/ui/LiveClock'
 
 export function CustomerSupportDashboard() {
   const { user } = useAuthStore()
@@ -23,6 +24,7 @@ export function CustomerSupportDashboard() {
         <p className="text-yellow-400 text-sm font-medium">Customer Support</p>
         <h1 className="text-2xl font-bold">{user?.name}</h1>
         <p className="text-gray-400 text-sm mt-0.5">{user?.staff_code}</p>
+        <LiveClock variant="dark" />
       </div>
 
       <div className="px-4 -mt-4 space-y-4 pb-6">

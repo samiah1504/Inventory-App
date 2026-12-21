@@ -10,12 +10,14 @@ import { useReceiveTransfer, useTransferAtPark } from '../../hooks/useInventory'
 import { scopeToBusinesses } from '../../lib/businessScope'
 import { DisciplinaryBanner } from '../../components/staff/DisciplinaryBanner'
 import { ClockCard } from '../../components/attendance/ClockCard'
+import { lagosToday, monthStartOf } from '../../lib/lagosTime'
+import { LiveClock } from '../../components/ui/LiveClock'
 
 export function FulfillmentDashboard() {
   const { user } = useAuthStore()
   const navigate = useNavigate()
 
-  const today = new Date().toISOString().split('T')[0]
+  const today = lagosToday()
 
   // Officers with assigned states only count orders in those states
   const myStates = Array.isArray(user?.assigned_states) && user.assigned_states.length > 0
@@ -140,12 +142,11 @@ export function FulfillmentDashboard() {
     enabled: !!user?.id && !user?._preview,
     queryFn: async () => {
       try {
-        const d = new Date(); d.setDate(1)
         const { data, error } = await supabase.from('expenses')
           .select('*')
           .eq('staff_id', user.id)
           .is('order_id', null)
-          .gte('date', d.toISOString().split('T')[0])
+          .gte('date', monthStartOf())
         if (error) throw error
         return (data || []).filter(e => e.status !== 'voided')
           .reduce((s, e) => s + Number(e.amount || 0), 0)
@@ -163,6 +164,7 @@ export function FulfillmentDashboard() {
         <p className="text-yellow-400 text-sm font-medium">Fulfillment</p>
         <h1 className="text-2xl font-bold">{user?.name}</h1>
         <p className="text-gray-400 text-sm mt-0.5">{user?.staff_code}</p>
+        <LiveClock variant="dark" />
         {myStates && (
           <div className="flex flex-wrap gap-1.5 mt-2">
             {myStates.map(s => (

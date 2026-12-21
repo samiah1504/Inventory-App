@@ -44,6 +44,7 @@ import { useAppStore } from './stores/appStore'
 import { getQueuedActions, removeQueuedAction } from './lib/offline'
 import { supabase } from './lib/supabase'
 import { PWAUpdateBanner } from './components/ui/PWAUpdateBanner'
+import { syncServerClock } from './lib/lagosTime'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -80,6 +81,16 @@ function RequireAccess({ area, children }) {
 
 function AppInit() {
   const { setOnline, setOfflineQueueCount } = useAppStore()
+
+  // Keep the app's clock in step with the real time, even if a phone's
+  // own clock is set wrong
+  useEffect(() => {
+    syncServerClock()
+    const id = setInterval(syncServerClock, 30 * 60 * 1000)
+    const onFocus = () => { if (document.visibilityState === 'visible') syncServerClock() }
+    document.addEventListener('visibilitychange', onFocus)
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onFocus) }
+  }, [])
 
   useEffect(() => {
     async function syncOfflineQueue() {

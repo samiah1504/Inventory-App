@@ -18,6 +18,7 @@ import { useAppStore } from '../../stores/appStore'
 import { useWarehouses, useProducts } from '../../hooks/useBusinesses'
 import { NIGERIAN_STATES, formatDate } from '../../utils/format'
 import { scopeToBusinesses } from '../../lib/businessScope'
+import { lagosToday } from '../../lib/lagosTime'
 
 const TABS = [
   { key: 'awaiting', label: 'Awaiting Waybill' },
@@ -79,7 +80,7 @@ export function WaybillPage() {
 
   const [batchForm, setBatchForm] = useState({
     courier_company: '', waybill_type: 'external', tracking_number: '',
-    date_shipped: new Date().toISOString().split('T')[0],
+    date_shipped: lagosToday(),
     source_warehouse_id: '', notes: '',
   })
   // Leaving From: 'warehouse' (default) or a Product Holding Queue record.

@@ -9,6 +9,7 @@ import { TopBar } from '../../components/layout/TopBar'
 import { useAuthStore } from '../../stores/authStore'
 import { scopeToBusinesses } from '../../lib/businessScope'
 import { useBusinesses } from '../../hooks/useBusinesses'
+import { lagosToday } from '../../lib/lagosTime'
 
 const MONTHS = [
   'January','February','March','April','May','June',
@@ -29,9 +30,8 @@ function MetricCard({ icon: Icon, label, value, color, sub }) {
 }
 
 export function SalesAnalyticsPage() {
-  const now = new Date()
-  const [month, setMonth] = useState(now.getMonth() + 1)
-  const [year, setYear] = useState(now.getFullYear())
+  const [month, setMonth] = useState(() => Number(lagosToday().slice(5, 7)))
+  const [year, setYear] = useState(() => Number(lagosToday().slice(0, 4)))
   const [businessId, setBusinessId] = useState('')
 
   const { user } = useAuthStore()
@@ -47,8 +47,8 @@ export function SalesAnalyticsPage() {
       let q = supabase
         .from('orders')
         .select('id, status, total_amount, amount_paid, product_name, quantity, items_data, business_id, created_at')
-        .gte('created_at', `${dateFrom}T00:00:00`)
-        .lte('created_at', `${dateTo}T23:59:59`)
+        .gte('created_at', `${dateFrom}T00:00:00+01:00`)
+        .lte('created_at', `${dateTo}T23:59:59.999+01:00`)
         .order('created_at', { ascending: false })
 
       if (businessId) q = q.eq('business_id', businessId)

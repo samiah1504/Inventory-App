@@ -13,6 +13,7 @@ import {
   dayStatus, lagosDate, fmtTime, fmtHM, fmtDuration,
 } from '../../hooks/useAttendance'
 import { exportCSV, exportXLSX, exportPDF } from '../../lib/reportExport'
+import { addDays, fromLagosInput } from '../../lib/lagosTime'
 
 const STATUS = {
   present:        { label: 'On time',        cls: 'bg-green-50 text-green-700' },
@@ -26,9 +27,9 @@ const STATUS = {
   upcoming:       { label: '—',              cls: 'bg-gray-50 text-gray-400' },
   not_tracked:    { label: 'Not started',    cls: 'bg-gray-50 text-gray-400' },
 }
-const shiftDate = (d, n) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10) }
+const shiftDate = addDays
 const datesBetween = (a, b) => { const out = []; for (let d = a; d <= b; d = shiftDate(d, 1)) out.push(d); return out }
-const niceDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+const niceDate = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-NG', { timeZone: 'Africa/Lagos', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 
 export function AttendancePage() {
   const { user } = useAuthStore()
@@ -249,7 +250,7 @@ function RecordModal({ record, staff, day, onClose }) {
     try {
       await correct.mutateAsync({
         id: record.id, action: mode, note,
-        clockOutAt: mode === 'clock_out' ? new Date(`${outAt}:00+01:00`).toISOString() : null,
+        clockOutAt: mode === 'clock_out' ? fromLagosInput(outAt) : null,
       })
       onClose()
     } catch { /* toast */ }

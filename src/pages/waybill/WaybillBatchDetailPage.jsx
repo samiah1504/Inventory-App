@@ -595,7 +595,7 @@ export function WaybillBatchDetailPage() {
                           <p className="text-xs text-gray-700"><span className="text-gray-400">Notes: </span>{arrival.notes}</p>
                         )}
                         <p className="text-[11px] text-gray-400 pt-1">
-                          Confirmed by {arrival.confirmed_by_name || '—'} · {new Date(arrival.created_at).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                          Confirmed by {arrival.confirmed_by_name || '—'} · {new Date(arrival.created_at).toLocaleString('en-NG', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
                       <Button

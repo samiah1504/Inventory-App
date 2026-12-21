@@ -98,7 +98,7 @@ export function generateContractPdf(contract, staff, businessName) {
     if (y > 260) { doc.addPage(); y = 20 }
     y += 6
     doc.setFont('helvetica', 'bold'); doc.setTextColor(21, 128, 61)
-    doc.text(`Digitally accepted by ${contract.accepted_name || staff?.name} on ${new Date(contract.accepted_at).toLocaleString('en-NG')}`, 20, y)
+    doc.text(`Digitally accepted by ${contract.accepted_name || staff?.name} on ${new Date(contract.accepted_at).toLocaleString('en-NG', { timeZone: 'Africa/Lagos' })}`, 20, y)
     doc.setTextColor(0)
   }
 

@@ -8,6 +8,7 @@ import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { useAppStore } from '../../stores/appStore'
 import { useBusinesses } from '../../hooks/useBusinesses'
+import { lagosDate } from '../../lib/lagosTime'
 
 const ALERT_TYPES = [
   { key: 'new_order_stale_hours', label: 'New order waiting too long', unit: 'hours', default: 24, desc: 'Alert when a new order has not been moved to awaiting waybill' },
@@ -50,7 +51,7 @@ export function AlertsPage() {
       }
 
       const alerts = []
-      const today = now.toISOString().split('T')[0]
+      const today = lagosDate(now)
 
       const bFilter = (q) => selectedBusiness ? q.eq('business_id', selectedBusiness) : q
 

@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase'
 import { passwordUpdatePayload } from '../../lib/passwords'
 import { Input } from '../../components/ui/Input'
 import { Button } from '../../components/ui/Button'
+import { LiveClock } from '../../components/ui/LiveClock'
 
 // Landing page for the CEO recovery email link. The link carries a
 // short-lived Supabase session; we use its verified email to find the
@@ -68,7 +69,8 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4 gap-3">
+      <LiveClock variant="light" />
       <div className="w-full max-w-sm bg-white rounded-2xl border border-gray-100 p-6">
         {state === 'checking' && (
           <div className="text-center py-8">

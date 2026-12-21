@@ -20,6 +20,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabase'
 import { scopeToBusinesses } from '../../lib/businessScope'
+import { lagosToday, lagosInputValue } from '../../lib/lagosTime'
 
 const ageDays = (d) => Math.floor((Date.now() - new Date(d).getTime()) / 86400000)
 
@@ -36,7 +37,7 @@ function HistoryTrail({ holdingId }) {
             <p className="text-xs text-gray-700 capitalize font-medium">{(h.action || '').replace(/_/g, ' ')}</p>
             {h.details && <p className="text-[11px] text-gray-500">{h.details}</p>}
             <p className="text-[10px] text-gray-400">
-              {[h.staff_name, new Date(h.created_at).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ')}
+              {[h.staff_name, new Date(h.created_at).toLocaleString('en-NG', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })].filter(Boolean).join(' · ')}
             </p>
           </div>
         ))}
@@ -288,8 +289,8 @@ export function HoldingQueueContent({ embedded = false, readOnly = false }) {
                         onClick={() => {
                           setWhId('')
                           setWhForm({
-                            date: new Date().toISOString().split('T')[0],
-                            time: new Date().toTimeString().slice(0, 5),
+                            date: lagosToday(),
+                            time: lagosInputValue().slice(11, 16),
                             received_by: user?.name || '', condition: 'good', notes: '',
                           })
                           setWhItem(item)
@@ -299,8 +300,8 @@ export function HoldingQueueContent({ embedded = false, readOnly = false }) {
                       <Button size="sm" variant="secondary"
                         onClick={() => {
                           setPtForm({
-                            date: new Date().toISOString().split('T')[0],
-                            time: new Date().toTimeString().slice(0, 5),
+                            date: lagosToday(),
+                            time: lagosInputValue().slice(11, 16),
                             transferred_by: user?.name || '', destination: '', notes: '',
                           })
                           setPtItem(item)
@@ -330,7 +331,7 @@ export function HoldingQueueContent({ embedded = false, readOnly = false }) {
                         setWbForm({
                           dest_type: 'customer', dest_warehouse_id: '',
                           dest_state: '', dest_city: '', dest_location: '', courier: '',
-                          waybill_number: '', date_shipped: new Date().toISOString().split('T')[0],
+                          waybill_number: '', date_shipped: lagosToday(),
                           expense: '', dest_contact: '', dest_contact_phone: '', notes: '',
                         })
                         setWbItem(item)

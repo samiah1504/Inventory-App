@@ -16,6 +16,7 @@ import { OrderCard } from './OrderCard'
 import { formatCurrency, formatDate, ORDER_STATUSES, statusLabel, NIGERIAN_STATES } from '../../utils/format'
 import { ShoppingCart } from 'lucide-react'
 import { Input } from '../../components/ui/Input'
+import { lagosToday } from '../../lib/lagosTime'
 
 const ALL_STATUS_TABS = [
   { key: 'all', label: 'All' },
@@ -93,7 +94,7 @@ export function OrdersPage() {
   const hasDateFilter = !!(dateFrom || dateTo)
 
   const ACTIVE_STATUSES = ['new', 'awaiting_waybill', 'waybilled', 'arrived_at_park', 'picked_up_from_park', 'received_at_warehouse', 'processing']
-  const today = new Date().toISOString().split('T')[0]
+  const today = lagosToday()
 
   const filters = {
     search: search || undefined,
@@ -105,8 +106,8 @@ export function OrdersPage() {
     delivery_fee_pending: activeTab === 'fee_pending' ? true : undefined,
     business_id: businessFilter || undefined,
     state: stateFilter || undefined,
-    date_from: dateFrom ? `${dateFrom}T00:00:00` : undefined,
-    date_to: dateTo ? `${dateTo}T23:59:59` : undefined,
+    date_from: dateFrom ? `${dateFrom}T00:00:00+01:00` : undefined,
+    date_to: dateTo ? `${dateTo}T23:59:59.999+01:00` : undefined,
     limit: 250,
   }
 

@@ -8,7 +8,7 @@ import { Panel, ToolSelect, ProductThumb, EmptyNote, Tag, fmt } from './ui'
 import { DeleteStockModal } from './DeleteStockModal'
 import { MOVEMENT_GROUPS, movementLabel } from './movementLabels'
 
-const when = (d) => new Date(d).toLocaleString('en-NG', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+const when = (d) => new Date(d).toLocaleString('en-NG', { timeZone: 'Africa/Lagos', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
 // Read-only log of every stock change
 export function MovementsSection({ model, search }) {

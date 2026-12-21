@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../stores/authStore'
 import { useAppStore } from '../stores/appStore'
+import { lagosToday, monthStartOf } from '../lib/lagosTime'
 
 export const LEAVE_TYPES = [
   { value: 'annual',    label: 'Annual Leave' },
@@ -112,9 +113,7 @@ export function useStaffPerformance(id) {
     queryKey: ['staff_performance', id],
     enabled: !!id,
     queryFn: async () => {
-      const monthStart = new Date()
-      monthStart.setDate(1)
-      const monthISO = monthStart.toISOString().split('T')[0]
+      const monthISO = monthStartOf()
 
       const count = async (builder) => {
         try {
@@ -129,7 +128,7 @@ export function useStaffPerformance(id) {
           .select('id', { count: 'exact', head: true })
           .eq('staff_id', id)
           .eq('action', action)
-        if (since) q = q.gte('created_at', `${since}T00:00:00`)
+        if (since) q = q.gte('created_at', `${since}T00:00:00+01:00`)
         return count(q)
       }
       const movementCount = (types, since) => {
@@ -137,7 +136,7 @@ export function useStaffPerformance(id) {
           .select('id', { count: 'exact', head: true })
           .eq('staff_id', id)
           .in('movement_type', types)
-        if (since) q = q.gte('created_at', `${since}T00:00:00`)
+        if (since) q = q.gte('created_at', `${since}T00:00:00+01:00`)
         return count(q)
       }
 
@@ -152,7 +151,7 @@ export function useStaffPerformance(id) {
         timelineCount('paid'), timelineCount('paid', monthISO),
         timelineCount('failed_delivery'), timelineCount('failed_delivery', monthISO),
         count(supabase.from('waybill_batches').select('id', { count: 'exact', head: true }).eq('created_by', id)),
-        count(supabase.from('waybill_batches').select('id', { count: 'exact', head: true }).eq('created_by', id).gte('created_at', `${monthISO}T00:00:00`)),
+        count(supabase.from('waybill_batches').select('id', { count: 'exact', head: true }).eq('created_by', id).gte('created_at', `${monthISO}T00:00:00+01:00`)),
         movementCount(['purchase', 'transfer_in']), movementCount(['purchase', 'transfer_in'], monthISO),
         movementCount(['adjustment_in', 'adjustment_out']), movementCount(['adjustment_in', 'adjustment_out'], monthISO),
       ])
@@ -338,7 +337,7 @@ export function useIssueWarning() {
       consequence: form.consequence || null,
       issued_by: user?.id || null,
       issued_by_name: user?.name || null,
-      date_issued: form.date_issued || new Date().toISOString().split('T')[0],
+      date_issued: form.date_issued || lagosToday(),
     }).select().single()
     if (error) throw error
 
@@ -346,7 +345,7 @@ export function useIssueWarning() {
     await supabase.from('staff_documents').insert({
       staff_id: form.staff_id,
       category: 'warning_letter',
-      title: `Warning Letter — ${form.date_issued || new Date().toISOString().split('T')[0]}`,
+      title: `Warning Letter — ${form.date_issued || lagosToday()}`,
       source: 'generated',
       reference_id: warning.id,
       uploaded_by: user?.id || null,

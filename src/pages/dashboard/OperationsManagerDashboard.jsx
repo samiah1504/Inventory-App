@@ -8,8 +8,10 @@ import { scopeToBusinesses } from '../../lib/businessScope'
 import { DisciplinaryBanner } from '../../components/staff/DisciplinaryBanner'
 import { ClockCard } from '../../components/attendance/ClockCard'
 import { accessFor } from '../../hooks/useStaff'
+import { lagosToday } from '../../lib/lagosTime'
+import { LiveClock } from '../../components/ui/LiveClock'
 
-function today() { return new Date().toISOString().split('T')[0] }
+function today() { return lagosToday() }
 
 export function OperationsManagerDashboard() {
   const { user } = useAuthStore()
@@ -22,7 +24,7 @@ export function OperationsManagerDashboard() {
     queryFn: async () => {
       const s = (q) => scopeToBusinesses(q, user)
       const [todayR, processingR, waybilledR, awaitingR, holdingR, unverifiedR] = await Promise.all([
-        s(supabase.from('orders').select('*', { count: 'exact', head: true }).gte('created_at', `${today()}T00:00:00`).lte('created_at', `${today()}T23:59:59`)),
+        s(supabase.from('orders').select('*', { count: 'exact', head: true }).gte('created_at', `${today()}T00:00:00+01:00`).lte('created_at', `${today()}T23:59:59.999+01:00`)),
         s(supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'processing')),
         s(supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'waybilled')),
         s(supabase.from('orders').select('*', { count: 'exact', head: true }).eq('status', 'awaiting_waybill')),
@@ -50,6 +52,7 @@ export function OperationsManagerDashboard() {
         <p className="text-yellow-400 text-sm font-medium">Operations Manager</p>
         <h1 className="text-2xl font-bold">{user?.name}</h1>
         <p className="text-gray-400 text-sm mt-0.5">{user?.staff_code}</p>
+        <LiveClock variant="dark" />
       </div>
       <div className="px-4 -mt-4 space-y-4 pb-6">
 
