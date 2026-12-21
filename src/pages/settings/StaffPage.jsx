@@ -7,7 +7,8 @@ import { TopBar } from '../../components/layout/TopBar'
 import { Badge } from '../../components/ui/Badge'
 import { useAppStore } from '../../stores/appStore'
 import { StaffFormModal, ROLES } from './StaffFormModal'
-import { STAFF_STATUSES, labelOf } from '../../hooks/useStaff'
+import { STAFF_STATUSES, labelOf, useApprovedLeaves, effectiveStaffStatus, useSyncLeaveStatuses } from '../../hooks/useStaff'
+import { lagosDate } from '../../hooks/useAttendance'
 
 const roleColors = {
   ceo: 'purple',
@@ -36,6 +37,12 @@ export function StaffPage() {
       return (data || []).filter(s => !s.is_deleted)
     },
   })
+
+  // "On Leave" follows approved leave dates, and the saved status is
+  // corrected when this list is opened
+  const today = lagosDate()
+  const { data: leaves } = useApprovedLeaves()
+  useSyncLeaveStatuses(staff, leaves, today, true)
 
   const toggleActive = useMutation({
     mutationFn: async ({ id, is_active }) => {
@@ -73,8 +80,8 @@ export function StaffPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5 flex-wrap">
                       <p className="text-sm font-semibold text-gray-900">{member.name}</p>
-                      {member.status && member.status !== 'active' && (
-                        <Badge color={statusColors[member.status] || 'gray'}>{labelOf(STAFF_STATUSES, member.status)}</Badge>
+                      {member.status && effectiveStaffStatus(member, leaves, today) !== 'active' && (
+                        <Badge color={statusColors[effectiveStaffStatus(member, leaves, today)] || 'gray'}>{labelOf(STAFF_STATUSES, effectiveStaffStatus(member, leaves, today))}</Badge>
                       )}
                       {!member.is_active && !member.status && <Badge color="red">Inactive</Badge>}
                     </div>

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { useAuthStore } from '../stores/authStore'
@@ -240,11 +241,73 @@ export function useReviewLeave() {
       .eq('id', leave.id)
       .eq('status', 'pending')
     if (error) throw error
-    // Approved leave flips profile status automatically
-    if (decision === 'approved') {
+    // Approved leave that has already started shows them as On Leave now;
+    // later leave switches over on its first day (see effectiveStaffStatus)
+    const { lagosDate } = await import('./useAttendance')
+    const today = lagosDate()
+    if (decision === 'approved' && leave.start_date <= today && leave.end_date >= today) {
       await supabase.from('staff_users').update({ status: 'on_leave' }).eq('id', leave.staff_id).eq('status', 'active')
     }
   }, ['staff_leave', 'staff', 'staff_member', 'all_leave_requests'], 'Leave request updated')
+}
+
+// ─── Leave-driven status ────────────────────────────────────────────────
+// "On Leave" follows the approved leave dates: it starts on the first day
+// and ends automatically after the last day. Suspended / Inactive are
+// never changed here.
+export function useApprovedLeaves() {
+  return useQuery({
+    queryKey: ['staff_leave', 'approved_all'],
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('staff_leave')
+        .select('staff_id, start_date, end_date, leave_type').eq('status', 'approved')
+      if (error) return []
+      return data || []
+    },
+    staleTime: 60000,
+  })
+}
+
+export function currentLeave(staffId, leaves, today) {
+  return (leaves || []).find(l => l.staff_id === staffId && l.start_date <= today && l.end_date >= today) || null
+}
+
+export function effectiveStaffStatus(staff, leaves, today) {
+  const stored = staff?.status || 'active'
+  if (stored === 'suspended' || stored === 'inactive') return stored
+  if (currentLeave(staff.id, leaves, today)) return 'on_leave'
+  // Marked On Leave by an approved leave that has ended (or not started)
+  if (stored === 'on_leave' && (leaves || []).some(l => l.staff_id === staff.id)) return 'active'
+  return stored
+}
+
+// Bring the saved status in line with the leave dates when managers look
+// at staff, so every screen agrees (runs once per person per change)
+export function useSyncLeaveStatuses(staffList, leaves, today, enabled) {
+  const queryClient = useQueryClient()
+  const doneRef = useRef(new Set())
+  useEffect(() => {
+    if (!enabled || !leaves) return
+    const fixes = (staffList || []).filter(st => {
+      const stored = st.status || 'active'
+      if (!['active', 'on_leave'].includes(stored)) return false
+      const want = effectiveStaffStatus(st, leaves, today)
+      const key = `${st.id}:${want}`
+      if (want === stored || doneRef.current.has(key)) return false
+      doneRef.current.add(key)
+      return true
+    })
+    if (!fixes.length) return
+    Promise.all(fixes.map(st => supabase.from('staff_users')
+      .update({ status: effectiveStaffStatus(st, leaves, today) })
+      .eq('id', st.id).in('status', ['active', 'on_leave'])))
+      .then(() => {
+        queryClient.invalidateQueries({ queryKey: ['staff'] })
+        queryClient.invalidateQueries({ queryKey: ['staff_member'] })
+      })
+      .catch(() => { /* display is already correct; the save retries next visit */ })
+  }, [staffList, leaves, today, enabled, queryClient])
 }
 
 export function useCancelLeave() {
@@ -254,7 +317,13 @@ export function useCancelLeave() {
       .eq('id', leave.id)
       .in('status', ['pending', 'approved'])
     if (error) throw error
-  }, ['staff_leave'], 'Leave request cancelled')
+    // Cancelling the leave someone is on today puts them back to Active
+    const { lagosDate } = await import('./useAttendance')
+    const today = lagosDate()
+    if (leave.status === 'approved' && leave.start_date <= today && leave.end_date >= today) {
+      await supabase.from('staff_users').update({ status: 'active' }).eq('id', leave.staff_id).eq('status', 'on_leave')
+    }
+  }, ['staff_leave', 'staff', 'staff_member'], 'Leave request cancelled')
 }
 
 export function useIssueWarning() {
