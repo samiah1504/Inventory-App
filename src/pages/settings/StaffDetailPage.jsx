@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { Pencil, KeyRound, FileText, Download, Trash2, ExternalLink, Plus, Check } from 'lucide-react'
 import { TopBar } from '../../components/layout/TopBar'
@@ -16,7 +16,8 @@ import {
   useIssueWarning, useSaveDocument, useDeleteDocument, useAddStaffNote, useDeleteStaffNote,
   LEAVE_TYPES, WARNING_TYPES, DOCUMENT_CATEGORIES, STAFF_STATUSES, labelOf,
 } from '../../hooks/useStaff'
-import { useSetStaffStatus, useSetStaffAccess, useSetAssignedStates, useSetStaffBusinesses, useSetStaffWarehouses, ACCESS_AREAS, accessFor } from '../../hooks/useStaff'
+import { useSetStaffStatus, useSetStaffAccess, useSetAssignedStates, useSetStaffBusinesses, useSetStaffWarehouses, ACCESS_AREAS, accessFor, useApprovedLeaves, effectiveStaffStatus, currentLeave, useSyncLeaveStatuses } from '../../hooks/useStaff'
+import { lagosDate } from '../../hooks/useAttendance'
 import { NIGERIAN_STATES } from '../../utils/format'
 import { StaffFormModal, ROLES, EMPLOYMENT_TYPES } from './StaffFormModal'
 import { generateWarningLetter, generateStaffLetter } from '../../lib/staffPdf'
@@ -100,6 +101,11 @@ export function StaffDetailPage() {
   const staff = staffQ.data
   const isCeo = ['ceo', 'super_admin'].includes(user?.role)
   const isManager = isCeo || user?.role === 'operations_manager'
+  // Status follows approved leave dates (On Leave ends by itself)
+  const todayLagos = lagosDate()
+  const { data: approvedLeaves } = useApprovedLeaves()
+  const staffForSync = useMemo(() => (staffQ.data ? [staffQ.data] : []), [staffQ.data])
+  useSyncLeaveStatuses(staffForSync, approvedLeaves, todayLagos, isManager)
   const businessName = businesses?.find(b => b.id === staff?.business_id)?.name || businesses?.[0]?.name
 
   const [leaveForm, setLeaveForm] = useState({ leave_type: 'annual', start_date: '', end_date: '', reason: '', attachment_url: '' })
@@ -174,7 +180,14 @@ export function StaffDetailPage() {
             <p className="text-sm font-semibold text-gray-900 truncate">{staff.name} · {staff.staff_code}</p>
             <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
               <Badge color="blue">{labelOf(ROLES, staff.role)}</Badge>
-              <Badge color={statusColors[staff.status || 'active']}>{labelOf(STAFF_STATUSES, staff.status || 'active')}</Badge>
+              {(() => {
+                const st = effectiveStaffStatus(staff, approvedLeaves, todayLagos)
+                const lv = currentLeave(staff.id, approvedLeaves, todayLagos)
+                return <>
+                  <Badge color={statusColors[st]}>{labelOf(STAFF_STATUSES, st)}</Badge>
+                  {lv && <span className="text-[11px] text-gray-500">until {formatDate(lv.end_date)}</span>}
+                </>
+              })()}
             </div>
           </div>
         </div>
@@ -402,7 +415,7 @@ export function StaffDetailPage() {
                     <button key={s.value}
                       onClick={() => setStatus.mutate({ staff_id: staff.id, status: s.value })}
                       className={`py-2.5 rounded-xl text-sm font-medium border transition-all active:scale-[0.98] ${
-                        (staff.status || 'active') === s.value
+                        effectiveStaffStatus(staff, approvedLeaves, todayLagos) === s.value
                           ? 'border-yellow-400 bg-yellow-50 text-gray-900'
                           : 'border-gray-200 bg-white text-gray-600'
                       }`}>
