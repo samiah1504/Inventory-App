@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { MapPin, Map } from 'lucide-react'
 import { useSaveWarehouseLocation, getPosition } from '../../hooks/useAttendance'
 import { useAppStore } from '../../stores/appStore'
+import { WarehouseLocationPicker } from './WarehouseLocationPicker'
 
-// CEO: stand at the warehouse and save its position for staff clock-in
+// CEO: the warehouse's clock-in point — set it on a map / from a Google
+// Maps link or Plus Code from anywhere, or from where you are standing
 export function WarehouseClockLocation({ warehouse: w }) {
   const save = useSaveWarehouseLocation()
   const { showToast } = useAppStore()
   const [busy, setBusy] = useState(false)
-  const [radius, setRadius] = useState(w.clock_radius_m || 200)
+  const [picking, setPicking] = useState(false)
   const set = w.latitude != null && w.longitude != null
 
   async function useHere() {
@@ -17,10 +19,10 @@ export function WarehouseClockLocation({ warehouse: w }) {
     try {
       const p = await getPosition()
       if (p.accuracy > 100) {
-        showToast(`Location only accurate to ±${Math.round(p.accuracy)} m — step outside or near a window and try again`, 'error', 7000)
+        showToast(`Location only accurate to ±${Math.round(p.accuracy)} m — step outside or near a window, or use Set on map`, 'error', 7000)
         return
       }
-      await save.mutateAsync({ id: w.id, latitude: p.latitude, longitude: p.longitude, clock_radius_m: Number(radius) || 200 })
+      await save.mutateAsync({ id: w.id, latitude: p.latitude, longitude: p.longitude, clock_radius_m: w.clock_radius_m || 200 })
     } catch (e) {
       if (e?.message) showToast(e.message, 'error', 6000)
     } finally { setBusy(false) }
@@ -37,19 +39,17 @@ export function WarehouseClockLocation({ warehouse: w }) {
       ) : (
         <p className="text-[11px] text-amber-700 mt-0.5">Not set — staff can't clock in here until it is.</p>
       )}
-      <div className="flex gap-2 mt-2 items-center">
-        <label className="text-[11px] text-gray-500 flex items-center gap-1">Within
-          <input type="number" min="50" max="2000" step="50" value={radius} onChange={e => setRadius(e.target.value)}
-            className="w-16 border border-gray-200 rounded-lg px-1.5 py-1 text-xs bg-white" /> m</label>
-        {set && Number(radius) !== (w.clock_radius_m || 200) && (
-          <button onClick={() => save.mutate({ id: w.id, latitude: w.latitude, longitude: w.longitude, clock_radius_m: Number(radius) || 200 })}
-            className="text-[11px] font-semibold text-gray-700 underline">Save distance</button>
-        )}
+      <div className="flex gap-2 mt-2">
+        <button onClick={() => setPicking(true)}
+          className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-gray-900 text-white text-xs font-semibold">
+          <Map size={14} />{set ? 'Change on map' : 'Set on map'}
+        </button>
         <button onClick={useHere} disabled={busy || save.isPending}
-          className="ml-auto px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-800 disabled:opacity-50">
-          {busy ? 'Locating…' : set ? 'Reset to where I am' : 'Set to where I am now'}
+          className="flex-1 px-3 py-2 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-800 disabled:opacity-50">
+          {busy ? 'Locating…' : "I'm at this warehouse"}
         </button>
       </div>
+      {picking && <WarehouseLocationPicker warehouse={w} onClose={() => setPicking(false)} />}
     </div>
   )
 }
